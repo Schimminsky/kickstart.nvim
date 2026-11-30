@@ -661,6 +661,19 @@ require('lazy').setup({
         bashls = {},
         clojure_lsp = {},
         texlab = {},
+        svelte = {},
+        -- typescript-svelte-plugin (liegt im Mason-Paket von svelte-language-server) macht .svelte-Imports
+        -- in .ts/.js-Dateien typisiert und hält TS bei Änderungen an Komponenten auf dem neuesten Stand
+        ts_ls = {
+          init_options = {
+            plugins = {
+              {
+                name = 'typescript-svelte-plugin',
+                location = vim.fn.stdpath 'data' .. '/mason/packages/svelte-language-server',
+              },
+            },
+          },
+        },
       }
 
       -- Ensure the servers and tools above are installed
@@ -680,6 +693,8 @@ require('lazy').setup({
         'java-debug-adapter',
         'java-test',
         'texlab',
+        'svelte-language-server',
+        'typescript-language-server', -- ts_ls
         -- Formatter und Linter (nur chktex kommt vom System, Arch: texlive-binextra)
         'ruff',
         'shfmt',
@@ -760,6 +775,10 @@ require('lazy').setup({
           }
         end
       end,
+      formatters = {
+        -- nur in Projekten mit Prettier-Config formatieren, sonst Projekt-Stil nicht überschreiben
+        prettier = { require_cwd = true },
+      },
       formatters_by_ft = {
         lua = { 'stylua' },
         python = { 'ruff_organize_imports', 'ruff_format' },
@@ -767,6 +786,11 @@ require('lazy').setup({
         clojure = { 'cljfmt' },
         java = { 'google-java-format' },
         tex = { 'latexindent' },
+        -- prettier kommt aus dem node_modules des Projekts (inkl. prettier-plugin-svelte);
+        -- ohne Prettier-Config oder ohne `npm install` greift der LSP-Formatter als Fallback
+        svelte = { 'prettier' },
+        typescript = { 'prettier' },
+        javascript = { 'prettier' },
         -- Conform can also run multiple formatters sequentially
         -- python = { "isort", "black" },
         --
@@ -985,6 +1009,8 @@ require('lazy').setup({
         'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc',
         -- Eigene Sprachen; neotest und aerial brauchen die Parser für Python und Java
         'python', 'java', 'go', 'clojure', 'latex', 'bibtex', 'json', 'yaml', 'toml', 'gitcommit', 'git_rebase', 'dockerfile', 'hcl', 'terraform',
+        -- Svelte injiziert TS/JS/CSS in <script>/<style>, daher die Parser mit dazu
+        'svelte', 'typescript', 'javascript', 'css',
       }
       require('nvim-treesitter').install(parsers)
       -- Parser-Namen sind nicht immer gleich Dateityp (tex -> latex, sh -> bash), daher über get_lang auflösen
